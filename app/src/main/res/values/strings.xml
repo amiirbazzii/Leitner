@@ -1,0 +1,98 @@
+<resources>
+    <string name="app_name">Leitner</string>
+    <string name="top_bar_vocabularies">Vocabularies</string>
+    <string name="box_title_format">Box %1$d</string>
+    <string name="box_header_uppercase_format">BOX  %1$d</string>
+    <string name="box_card_count_singular">1 card</string>
+    <string name="box_card_count_plural">%1$d cards</string>
+    <string name="box_level_label">Box %1$d</string>
+    <string name="card_counter_format">%1$d / %2$d</string>
+    <string name="tap_to_flip_cue">Tap to flip</string>
+    <string name="tap_to_show_word_cue">Tap to show word</string>
+    <string name="swipe_label_known">I KNOW IT</string>
+    <string name="swipe_label_review">KEEP REVIEWING</string>
+    <string name="add_word_content_description">Add word</string>
+    <string name="cd_open_vocabularies">Open vocabularies</string>
+    <string name="cd_open_stats">Open statistics and backup</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_delete_card">Delete card</string>
+    <string name="cd_speak_word">Pronounce word</string>
+    <string name="tts_unavailable">Speech synthesis is unavailable on this device</string>
+    <string name="cd_flip_card">Flip flashcard</string>
+    <string name="cd_session_complete">Box caught up</string>
+
+    <!-- Per-box caught up & empty states -->
+    <string name="box_caught_up_title">Box %1$d caught up</string>
+    <string name="box_caught_up_subtitle">All cards here are scheduled for later review. Practice ahead whenever you like.</string>
+    <string name="action_review_all_box_cards">Review all %1$d cards</string>
+    <string name="action_review_all_box_card_singular">Review 1 card</string>
+    <string name="box_empty_title">Box %1$d is empty</string>
+    <string name="box_1_empty_subtitle">Add your first vocabulary word to start building your Leitner deck.</string>
+    <string name="box_higher_empty_subtitle">Swipe cards right in Box %1$d to promote them into this box.</string>
+    <string name="action_add_word">Add word</string>
+    <string name="action_go_to_box_1">Go to Box 1</string>
+    <string name="action_start_review">Start Review</string>
+
+    <!-- Add / Edit Word Sheet -->
+    <string name="sheet_add_word_title">Add Word</string>
+    <string name="sheet_edit_word_title">Edit Word</string>
+    <string name="field_word_label">Word / Front</string>
+    <string name="field_word_placeholder">e.g., Ephemeral</string>
+    <string name="field_explanation_label">Explanation / Back</string>
+    <string name="field_explanation_placeholder">معنی فارسی یا توضیح و مثال…</string>
+    <string name="field_explanation_helper">Separate meanings and examples with a blank line for clean alignment.</string>
+    <string name="error_word_required">Please enter a word.</string>
+    <string name="error_explanation_required">Please enter an explanation.</string>
+    <string name="reset_to_box_1_label">Reset to Box 1</string>
+    <string name="reset_to_box_1_subtitle">Schedule immediately to re-learn from scratch</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save_card">Save Word</string>
+    <string name="action_save_changes">Save Changes</string>
+    <string name="snackbar_card_added">Added “%1$s”</string>
+
+    <!-- Vocabularies Screen -->
+    <string name="search_cards_placeholder">Search words or explanations…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_due_now">Due Now</string>
+    <string name="due_status_now">Due now</string>
+    <string name="due_status_in_hours">In %1$dh</string>
+    <string name="due_status_in_days">In %1$dd</string>
+    <string name="snackbar_card_deleted">Deleted “%1$s”</string>
+    <string name="action_undo">Undo</string>
+    <string name="empty_deck_title">No vocabularies yet</string>
+    <string name="empty_deck_subtitle">Add your first vocabulary word with an English or Persian explanation to start building long-term memory.</string>
+    <string name="action_add_first_word">Add Your First Word</string>
+    <string name="empty_filter_title">No matching cards</string>
+    <string name="empty_filter_subtitle">Try adjusting your search query or box filter to see more cards.</string>
+    <string name="action_clear_filters">Clear Filters</string>
+
+    <!-- Statistics & Backup -->
+    <string name="stats_screen_title">Progress &amp; Backup</string>
+    <string name="stats_kpi_total">Total Cards</string>
+    <string name="stats_kpi_mastery">Mastery</string>
+    <string name="stats_kpi_due">Due Now</string>
+    <string name="stats_kpi_reviews">Total Swipes</string>
+    <string name="stats_mastery_percent_format">%1$d%%</string>
+    <string name="stats_box_distribution_title">Leitner Box Distribution</string>
+    <string name="stats_box_distribution_subtitle">Cards advancing from Box 1 toward long-term memory (Box 5)</string>
+    <string name="stats_activity_title">7-Day Review Activity</string>
+    <string name="stats_activity_subtitle">Daily swipes split between known and keep-reviewing</string>
+    <string name="stats_legend_known">Known</string>
+    <string name="stats_legend_review">Keep reviewing</string>
+    <string name="stats_activity_empty">Swipe cards during review to build your 7-day learning streak.</string>
+    <string name="backup_section_title">Deck Backup (JSON)</string>
+    <string name="backup_section_subtitle">Export your cards and Leitner box progress to a JSON file, or restore from a saved backup.</string>
+    <string name="action_export_backup">Export JSON</string>
+    <string name="action_import_backup">Import JSON</string>
+    <string name="backup_export_success">Exported %1$d cards to backup</string>
+    <string name="backup_export_empty">Add at least one card before exporting a backup</string>
+    <string name="backup_export_error">Could not save backup file</string>
+    <string name="backup_import_error">Invalid or unreadable backup JSON file</string>
+    <string name="backup_import_success_merge">Merged %1$d cards into your deck</string>
+    <string name="backup_import_success_replace">Restored %1$d cards from backup</string>
+    <string name="import_dialog_title">Restore Backup</string>
+    <string name="import_dialog_body">Found %1$d cards in this backup file. Choose whether to merge them into your current deck or replace all existing cards.</string>
+    <string name="action_import_merge">Merge</string>
+    <string name="action_import_replace">Replace Deck</string>
+</resources>

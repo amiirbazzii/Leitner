@@ -1,0 +1,6 @@
+{
+  "name": "Leitner",
+  "description": "A dark-mode-first Leitner flashcard language-learning app with 3D flip animations, physics-based swipe gestures, and bilingual LTR/RTL support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
