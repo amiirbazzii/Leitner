@@ -15,12 +15,13 @@ import androidx.compose.ui.unit.dp
 @Immutable
 data class LeitnerExtendedColors(
     val canvas: Color = CharcoalCanvas,
+    val stageBlackTint: Color = StageBlackTint,
     val topBar: Color = TopBarSurface,
     val sectionDivider: Color = SectionDividerColor,
     val cardElevated: Color = SecondarySurface,
     val cardStacked: Color = TertiarySurface,
     val hairlineBorder: Color = SubtleBorderColor,
-    val headerButtonFill: Color = TertiarySurface,
+    val headerButtonFill: Color = HeaderButtonFill,
     val headerButtonBorder: Color = HeaderButtonBorder,
     val activeCardSurface: Color = ActiveCardSurface,
     val activeCardBorder: Color = ActiveCardBorder,

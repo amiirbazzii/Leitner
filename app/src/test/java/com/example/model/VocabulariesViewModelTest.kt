@@ -20,7 +20,7 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class DeckViewModelTest {
+class VocabulariesViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val fixedNow = 1_700_000_000_000L
@@ -39,7 +39,7 @@ class DeckViewModelTest {
     @Test
     fun `search filters cards case-insensitively across English words and Persian explanations`() = runTest(testDispatcher) {
         val repo = FakeFlashcardRepository(initialCards = sampleDeck(), clock = { fixedNow })
-        val viewModel = DeckViewModel(repository = repo, clock = { fixedNow })
+        val viewModel = VocabulariesViewModel(repository = repo, clock = { fixedNow })
 
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
@@ -69,22 +69,22 @@ class DeckViewModelTest {
     @Test
     fun `box and due filters narrow cards accurately`() = runTest(testDispatcher) {
         val repo = FakeFlashcardRepository(initialCards = sampleDeck(), clock = { fixedNow })
-        val viewModel = DeckViewModel(repository = repo, clock = { fixedNow })
+        val viewModel = VocabulariesViewModel(repository = repo, clock = { fixedNow })
 
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
         advanceUntilIdle()
 
-        viewModel.onFilterSelected(DeckFilter.DUE_NOW)
+        viewModel.onFilterSelected(VocabularyFilter.DUE_NOW)
         advanceUntilIdle()
         assertEquals(listOf("Ephemeral"), viewModel.uiState.value.cards.map { it.word })
 
-        viewModel.onFilterSelected(DeckFilter.BOX_3)
+        viewModel.onFilterSelected(VocabularyFilter.BOX_3)
         advanceUntilIdle()
         assertEquals(listOf("Pragmatic"), viewModel.uiState.value.cards.map { it.word })
 
-        viewModel.onFilterSelected(DeckFilter.BOX_5)
+        viewModel.onFilterSelected(VocabularyFilter.BOX_5)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.cards.isEmpty())
         assertTrue(viewModel.uiState.value.hasActiveFilters)
@@ -95,7 +95,7 @@ class DeckViewModelTest {
     @Test
     fun `updateCard preserves box level unless resetToBox1 is requested`() = runTest(testDispatcher) {
         val repo = FakeFlashcardRepository(initialCards = sampleDeck(), clock = { fixedNow })
-        val viewModel = DeckViewModel(repository = repo, clock = { fixedNow })
+        val viewModel = VocabulariesViewModel(repository = repo, clock = { fixedNow })
 
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
@@ -144,7 +144,7 @@ class DeckViewModelTest {
             lastReviewedAt = fixedNow - 1_000L,
         )
         val repo = FakeFlashcardRepository(initialCards = listOf(original), clock = { fixedNow })
-        val viewModel = DeckViewModel(repository = repo, clock = { fixedNow })
+        val viewModel = VocabulariesViewModel(repository = repo, clock = { fixedNow })
 
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()

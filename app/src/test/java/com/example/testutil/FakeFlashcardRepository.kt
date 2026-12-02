@@ -71,6 +71,22 @@ class FakeFlashcardRepository(
                     .thenBy { it.createdAt },
             )
 
+    override suspend fun getDueCardsForBoxSnapshot(boxLevel: Int, now: Long): List<Flashcard> =
+        cardsFlow.value
+            .filter { it.boxLevel == boxLevel && it.nextReviewAt <= now }
+            .sortedWith(
+                compareBy<Flashcard> { it.nextReviewAt }
+                    .thenBy { it.createdAt },
+            )
+
+    override suspend fun getAllCardsForBoxSnapshot(boxLevel: Int): List<Flashcard> =
+        cardsFlow.value
+            .filter { it.boxLevel == boxLevel }
+            .sortedWith(
+                compareBy<Flashcard> { it.nextReviewAt }
+                    .thenBy { it.createdAt },
+            )
+
     override suspend fun getAllCardsForPracticeAhead(): List<Flashcard> =
         cardsFlow.value
             .sortedWith(

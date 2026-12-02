@@ -37,6 +37,7 @@
     <!-- Add / Edit Word Sheet -->
     <string name="sheet_add_word_title">Add Word</string>
     <string name="sheet_edit_word_title">Edit Word</string>
+    <string name="cd_close_sheet">Close</string>
     <string name="field_word_label">Word / Front</string>
     <string name="field_word_placeholder">e.g., Ephemeral</string>
     <string name="field_explanation_label">Explanation / Back</string>
@@ -52,8 +53,12 @@
     <string name="snackbar_card_added">Added “%1$s”</string>
 
     <!-- Vocabularies Screen -->
+    <string name="all_words_title">All Words</string>
+    <string name="all_words_subtitle_format">%1$d words · %2$d due</string>
+    <string name="all_words_subtitle_singular_format">1 word · %1$d due</string>
     <string name="search_cards_placeholder">Search words or explanations…</string>
     <string name="filter_all">All</string>
+    <string name="filter_all_with_count">All (%1$d)</string>
     <string name="filter_due_now">Due Now</string>
     <string name="due_status_now">Due now</string>
     <string name="due_status_in_hours">In %1$dh</string>

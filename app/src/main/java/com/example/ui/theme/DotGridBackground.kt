@@ -8,16 +8,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Renders the signature matte monochrome canvas (#0F0F0F) overlaid with crisp
- * #FFFFFF micro-dots at 5% alpha spaced evenly apart.
+ * Renders the matte charcoal canvas (#1B1B1C) with an optional tint overlay
+ * (e.g. 10% black tint below the Leitner box strip) and subtle #FFFFFF micro-dots.
  */
 fun Modifier.dotGridBackground(
     backgroundColor: Color = CharcoalCanvas,
+    tintOverlay: Color = Color.Transparent,
     dotColor: Color = DotGridWhite5,
     spacing: Dp = 16.dp,
     dotRadius: Dp = 1.15.dp,
 ): Modifier = this.drawBehind {
     drawRect(color = backgroundColor)
+    if (tintOverlay.alpha > 0f) {
+        drawRect(color = tintOverlay)
+    }
 
     val stepPx = spacing.toPx()
     val radiusPx = dotRadius.toPx()
