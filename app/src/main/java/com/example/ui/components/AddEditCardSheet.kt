@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -33,8 +33,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,16 +49,45 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.Flashcard
+import com.example.ui.theme.DisabledButtonFill
+import com.example.ui.theme.DisabledButtonInk
 import com.example.ui.theme.LeitnerTheme
+import com.example.ui.theme.SheetCloseButtonFill
+
+/**
+ * Computes whether the Add/Edit Word form can be submitted:
+ * - Both word and explanation must be non-blank after trimming.
+ * - In Edit mode, at least one field or the Reset-to-Box-1 toggle must have changed.
+ */
+internal fun canSubmitCardForm(
+    word: String,
+    explanation: String,
+    initialCard: Flashcard?,
+    resetToBox1: Boolean,
+): Boolean {
+    val trimmedWord = word.trim()
+    val trimmedExplanation = explanation.trim()
+    val hasValidInput = trimmedWord.isNotEmpty() && trimmedExplanation.isNotEmpty()
+    if (!hasValidInput) return false
+
+    if (initialCard == null) return true
+
+    val hasChanges = trimmedWord != initialCard.word.trim() ||
+        trimmedExplanation != initialCard.explanation.trim() ||
+        resetToBox1
+    return hasChanges
+}
 
 /**
  * Monochrome Charcoal Material 3 bottom sheet supporting both creating a new flashcard
@@ -78,8 +108,13 @@ fun AddEditCardSheet(
     var word by rememberSaveable(editingCard?.id) { mutableStateOf(editingCard?.word.orEmpty()) }
     var explanation by rememberSaveable(editingCard?.id) { mutableStateOf(editingCard?.explanation.orEmpty()) }
     var resetToBox1 by rememberSaveable(editingCard?.id) { mutableStateOf(false) }
-    var showWordError by remember { mutableStateOf(false) }
-    var showExplanationError by remember { mutableStateOf(false) }
+
+    val canSave = canSubmitCardForm(
+        word = word,
+        explanation = explanation,
+        initialCard = editingCard,
+        resetToBox1 = resetToBox1,
+    )
 
     // Auto-focus front word input when creating a new card
     LaunchedEffect(editingCard?.id) {
@@ -114,19 +149,50 @@ fun AddEditCardSheet(
                 .padding(horizontal = 24.dp)
                 .padding(top = 4.dp, bottom = 24.dp),
         ) {
-            // Sheet Header
+            // Sheet Header: Close (X) on the left of title, optional Box badge on far right
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(
-                    text = stringResource(
-                        if (isEditMode) R.string.sheet_edit_word_title else R.string.sheet_add_word_title,
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = colors.primaryInk,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        modifier = Modifier.minimumInteractiveComponentSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Surface(
+                            onClick = onDismiss,
+                            shape = CircleShape,
+                            color = SheetCloseButtonFill,
+                            contentColor = colors.primaryInk,
+                            border = BorderStroke(1.dp, colors.hairlineBorder),
+                            modifier = Modifier
+                                .size(36.dp)
+                                .testTag("close_sheet_button"),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = stringResource(R.string.cd_close_sheet),
+                                    tint = colors.primaryInk,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(
+                            if (isEditMode) R.string.sheet_edit_word_title else R.string.sheet_add_word_title,
+                        ),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.primaryInk,
+                    )
+                }
+
                 if (editingCard != null) {
                     LeitnerBoxBadge(boxLevel = editingCard.boxLevel)
                 }
@@ -154,30 +220,13 @@ fun AddEditCardSheet(
             // Front / Word Input
             OutlinedTextField(
                 value = word,
-                onValueChange = { updated ->
-                    word = updated
-                    if (showWordError && updated.isNotBlank()) {
-                        showWordError = false
-                    }
-                },
+                onValueChange = { word = it },
                 label = { Text(stringResource(R.string.field_word_label)) },
                 placeholder = { Text(stringResource(R.string.field_word_placeholder)) },
                 textStyle = MaterialTheme.typography.titleMedium.copy(
                     color = colors.primaryInk,
                     textDirection = TextDirection.Content,
                 ),
-                isError = showWordError,
-                supportingText = if (showWordError) {
-                    {
-                        Text(
-                            text = stringResource(R.string.error_word_required),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.keepReviewing,
-                        )
-                    }
-                } else {
-                    null
-                },
                 maxLines = 2,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
@@ -196,12 +245,7 @@ fun AddEditCardSheet(
             // Back / Explanation Input (BiDi Persian & English)
             OutlinedTextField(
                 value = explanation,
-                onValueChange = { updated ->
-                    explanation = updated
-                    if (showExplanationError && updated.isNotBlank()) {
-                        showExplanationError = false
-                    }
-                },
+                onValueChange = { explanation = it },
                 label = { Text(stringResource(R.string.field_explanation_label)) },
                 placeholder = {
                     Text(
@@ -215,21 +259,12 @@ fun AddEditCardSheet(
                     color = colors.primaryInk,
                     textDirection = TextDirection.Content,
                 ),
-                isError = showExplanationError,
                 supportingText = {
-                    if (showExplanationError) {
-                        Text(
-                            text = stringResource(R.string.error_explanation_required),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.keepReviewing,
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(R.string.field_explanation_helper),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.mutedInk,
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.field_explanation_helper),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.mutedInk,
+                    )
                 },
                 minLines = 4,
                 maxLines = 8,
@@ -252,61 +287,34 @@ fun AddEditCardSheet(
 
             Spacer(modifier = Modifier.height(22.dp))
 
-            // Bottom Actions
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            // Full-width, text-only monochrome CTA with smart disabled state
+            Button(
+                onClick = {
+                    if (!canSave) return@Button
+                    onSave(word.trim(), explanation.trim(), resetToBox1)
+                },
+                enabled = canSave,
+                shape = RoundedCornerShape(26.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFFFFFFF),
+                    contentColor = Color(0xFF111111),
+                    disabledContainerColor = DisabledButtonFill,
+                    disabledContentColor = DisabledButtonInk,
+                ),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .testTag("save_card_button"),
             ) {
-                TextButton(
-                    onClick = onDismiss,
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
-                    modifier = Modifier
-                        .height(52.dp)
-                        .testTag("cancel_sheet_button"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_cancel),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.mutedInk,
-                    )
-                }
-
-                Button(
-                    onClick = {
-                        val trimmedWord = word.trim()
-                        val trimmedExplanation = explanation.trim()
-                        showWordError = trimmedWord.isEmpty()
-                        showExplanationError = trimmedExplanation.isEmpty()
-                        if (!showWordError && !showExplanationError) {
-                            onSave(trimmedWord, trimmedExplanation, resetToBox1)
-                        }
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primaryInk,
-                        contentColor = colors.onWhiteActionInk,
+                Text(
+                    text = stringResource(
+                        if (isEditMode) R.string.action_save_changes else R.string.action_save_card,
                     ),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(52.dp)
-                        .testTag("save_card_button"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(
-                            if (isEditMode) R.string.action_save_changes else R.string.action_save_card,
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                )
             }
         }
     }

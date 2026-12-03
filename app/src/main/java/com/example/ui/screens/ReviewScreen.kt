@@ -1,10 +1,13 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -142,27 +145,28 @@ fun ReviewScreenContent(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            // 1. Solid monochrome top bar (#141414) with 1dp #242424 bottom divider
+            // 1. Monochrome top bar (#1B1B1C) with bottom divider
             ReviewTopHeader(
                 onOpenVocabularies = onOpenVocabularies,
                 onAddWordClick = { showAddCardSheet = true },
                 onOpenStats = onOpenStats,
             )
 
-            // 2. Interactive horizontal Leitner Box strip (Box 1..5) over dot-grid canvas
+            // 2. Interactive horizontal Leitner Box strip (Box 1..5) over #1B1B1C dot-grid canvas
             LeitnerBoxStrip(
                 selectedBox = uiState.selectedBox,
                 boxCounts = uiState.boxCounts,
                 onSelectBox = onSelectBox,
             )
 
-            // 3. Full-bleed gesture-only flashcard stage on dot-grid canvas (zero bottom buttons)
+            // 3. Full-bleed gesture-only flashcard stage below the boxes (#1B1B1C + 10% black tint + dot-grid)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .dotGridBackground(
                         backgroundColor = colors.canvas,
+                        tintOverlay = colors.stageBlackTint,
                         dotColor = colors.dotGrid,
                     )
                     .navigationBarsPadding(),
@@ -176,7 +180,7 @@ fun ReviewScreenContent(
                             start = 24.dp,
                             end = 24.dp,
                             top = 24.dp,
-                            bottom = 44.dp,
+                            bottom = 52.dp,
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -185,16 +189,46 @@ fun ReviewScreenContent(
                         uiState.isSessionComplete -> ReviewContentStage.BOX_STATUS
                         else -> ReviewContentStage.ACTIVE_DECK
                     }
+                    val stageKey = ReviewStageKey(
+                        stage = contentStage,
+                        selectedBox = uiState.selectedBox,
+                    )
 
                     AnimatedContent(
-                        targetState = contentStage,
+                        targetState = stageKey,
                         transitionSpec = {
-                            (fadeIn(tween(240)) + scaleIn(initialScale = 0.96f, animationSpec = tween(240)))
-                                .togetherWith(fadeOut(tween(160)))
+                            val boxChanged = targetState.selectedBox != initialState.selectedBox &&
+                                initialState.stage != ReviewContentStage.LOADING &&
+                                targetState.stage != ReviewContentStage.LOADING
+
+                            if (boxChanged) {
+                                val movingForward = targetState.selectedBox > initialState.selectedBox
+                                val slideSpec = tween<androidx.compose.ui.unit.IntOffset>(
+                                    durationMillis = 280,
+                                    easing = FastOutSlowInEasing,
+                                )
+                                if (movingForward) {
+                                    // Moving to a higher box (e.g. Box 3 -> Box 4): old slides left, new enters from right
+                                    (slideInHorizontally(slideSpec) { fullWidth -> fullWidth } + fadeIn(tween(220)))
+                                        .togetherWith(
+                                            slideOutHorizontally(slideSpec) { fullWidth -> -fullWidth } + fadeOut(tween(180)),
+                                        )
+                                } else {
+                                    // Moving to a lower box (e.g. Box 3 -> Box 2/1): old slides right, new enters from left
+                                    (slideInHorizontally(slideSpec) { fullWidth -> -fullWidth } + fadeIn(tween(220)))
+                                        .togetherWith(
+                                            slideOutHorizontally(slideSpec) { fullWidth -> fullWidth } + fadeOut(tween(180)),
+                                        )
+                                }
+                            } else {
+                                (fadeIn(tween(240)) + scaleIn(initialScale = 0.96f, animationSpec = tween(240)))
+                                    .togetherWith(fadeOut(tween(160)))
+                            }
                         },
+                        contentAlignment = Alignment.Center,
                         label = "review_stage_transition",
-                    ) { stage ->
-                        when (stage) {
+                    ) { key ->
+                        when (key.stage) {
                             ReviewContentStage.LOADING -> {
                                 CircularProgressIndicator(
                                     color = colors.primaryInk,
@@ -277,7 +311,12 @@ private enum class ReviewContentStage {
     BOX_STATUS,
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0F0F0F)
+private data class ReviewStageKey(
+    val stage: ReviewContentStage,
+    val selectedBox: Int,
+)
+
+@Preview(showBackground = true, backgroundColor = 0xFF1B1B1C)
 @Composable
 private fun ReviewScreenPreview() {
     LeitnerTheme {

@@ -30,9 +30,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.FilterListOff
@@ -66,7 +66,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -98,7 +97,6 @@ fun VocabulariesScreen(
 
     VocabulariesScreenContent(
         uiState = uiState,
-        onNavigateBack = onNavigateBack,
         onStartReview = onStartReview,
         onSearchQueryChange = viewModel::onSearchQueryChange,
         onFilterSelected = viewModel::onFilterSelected,
@@ -113,7 +111,6 @@ fun VocabulariesScreen(
 @Composable
 fun VocabulariesScreenContent(
     uiState: VocabulariesUiState,
-    onNavigateBack: () -> Unit,
     onStartReview: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onFilterSelected: (VocabularyFilter) -> Unit,
@@ -168,7 +165,7 @@ fun VocabulariesScreenContent(
         ) {
             VocabulariesTopAppBar(
                 totalCount = uiState.totalCount,
-                onNavigateBack = onNavigateBack,
+                dueCount = uiState.dueCount,
                 onStartReview = onStartReview,
                 onAddClick = {
                     editingCard = null
@@ -198,6 +195,7 @@ fun VocabulariesScreenContent(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     VocabulariesFilterChipRow(
+                        totalCount = uiState.totalCount,
                         selectedFilter = uiState.selectedFilter,
                         onFilterSelected = onFilterSelected,
                     )
@@ -304,11 +302,16 @@ fun VocabulariesScreenContent(
 @Composable
 private fun VocabulariesTopAppBar(
     totalCount: Int,
-    onNavigateBack: () -> Unit,
+    dueCount: Int,
     onStartReview: () -> Unit,
     onAddClick: () -> Unit,
 ) {
     val colors = LeitnerTheme.colors
+    val subtitleText = if (totalCount == 1) {
+        stringResource(R.string.all_words_subtitle_singular_format, dueCount)
+    } else {
+        stringResource(R.string.all_words_subtitle_format, totalCount, dueCount)
+    }
 
     Column(
         modifier = Modifier
@@ -319,93 +322,38 @@ private fun VocabulariesTopAppBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
-                .padding(horizontal = 16.dp),
+                .height(68.dp)
+                .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // Left: Clean "All Words" title + muted count subtitle (no back arrow, no floating badge)
+            Column(
+                verticalArrangement = Arrangement.Center,
             ) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable(role = Role.Button, onClick = onNavigateBack)
-                        .padding(horizontal = 4.dp, vertical = 10.dp)
-                        .testTag("vocabularies_back_button"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.cd_navigate_back),
-                        tint = colors.primaryInk,
-                        modifier = Modifier.size(22.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.top_bar_vocabularies),
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                        color = colors.primaryInk,
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(colors.cardStacked)
-                        .border(1.dp, colors.hairlineBorder, CircleShape)
-                        .padding(horizontal = 9.dp, vertical = 3.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = totalCount.toString(),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontFeatureSettings = "tnum",
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                        color = colors.silverInk,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.all_words_title),
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = colors.primaryInk,
+                )
+                Text(
+                    text = subtitleText,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 12.sp,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = colors.mutedInk,
+                )
             }
 
+            // Right: (+) 40dp circular button on the left, 56x40 white oval Play button on the right
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (totalCount > 0) {
-                    Surface(
-                        onClick = onStartReview,
-                        shape = CircleShape,
-                        color = colors.primaryInk,
-                        contentColor = colors.onWhiteActionInk,
-                        modifier = Modifier
-                            .height(38.dp)
-                            .testTag("start_review_button"),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.action_start_review),
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                ),
-                            )
-                        }
-                    }
-                }
-
                 Box(
                     modifier = Modifier.minimumInteractiveComponentSize(),
                     contentAlignment = Alignment.Center,
@@ -422,9 +370,35 @@ private fun VocabulariesTopAppBar(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Rounded.Add,
+                                imageVector = Icons.Rounded.AddCircle,
                                 contentDescription = stringResource(R.string.add_word_content_description),
-                                modifier = Modifier.size(20.dp),
+                                tint = colors.primaryInk,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        onClick = onStartReview,
+                        shape = CircleShape,
+                        color = colors.primaryInk,
+                        contentColor = colors.onWhiteActionInk,
+                        modifier = Modifier
+                            .width(56.dp)
+                            .height(40.dp)
+                            .testTag("start_review_button"),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = stringResource(R.string.action_start_review),
+                                tint = colors.onWhiteActionInk,
+                                modifier = Modifier.size(22.dp),
                             )
                         }
                     }
@@ -515,6 +489,7 @@ private fun VocabulariesSearchBar(
 
 @Composable
 private fun VocabulariesFilterChipRow(
+    totalCount: Int,
     selectedFilter: VocabularyFilter,
     onFilterSelected: (VocabularyFilter) -> Unit,
     modifier: Modifier = Modifier,
@@ -529,7 +504,7 @@ private fun VocabulariesFilterChipRow(
         items(filters) { filter ->
             val selected = filter == selectedFilter
             val label = when (filter) {
-                VocabularyFilter.ALL -> stringResource(R.string.filter_all)
+                VocabularyFilter.ALL -> stringResource(R.string.filter_all_with_count, totalCount)
                 VocabularyFilter.DUE_NOW -> stringResource(R.string.filter_due_now)
                 VocabularyFilter.BOX_1 -> stringResource(R.string.box_level_label, 1)
                 VocabularyFilter.BOX_2 -> stringResource(R.string.box_level_label, 2)
@@ -559,6 +534,7 @@ private fun VocabulariesFilterChipRow(
                         text = label,
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            fontFeatureSettings = "tnum",
                         ),
                     )
                 }
@@ -703,9 +679,6 @@ private fun VocabulariesEmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(colors.cardElevated)
-            .border(1.dp, colors.hairlineBorder, RoundedCornerShape(26.dp))
             .padding(horizontal = 28.dp, vertical = 34.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -781,9 +754,6 @@ private fun VocabulariesNoMatchesState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(colors.cardElevated)
-            .border(1.dp, colors.hairlineBorder, RoundedCornerShape(26.dp))
             .padding(horizontal = 28.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

@@ -33,9 +33,10 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /**
- * Pure gesture-driven flashcard stack matching the finalized monochrome mockup:
+ * Pure gesture-driven flashcard stack:
  * - Active top card (#5C5C5C)
- * - Up to 2 darker peeking cards beneath the bottom edge (#2E2E2E, #1B1B1B)
+ * - Up to 2 narrower darker peeking cards beneath the bottom edge (#383839, #28282A)
+ * - During horizontal swipe, underlying cards smoothly move up and expand to match the active card's exact size
  * - Tap to 3D flip, Swipe Right to promote, Swipe Left to reset/keep reviewing.
  */
 @Composable
@@ -62,10 +63,11 @@ fun SwipeableFlashcardDeck(
         contentAlignment = Alignment.Center,
     ) {
         val containerWidthPx = with(density) { maxWidth.toPx().coerceAtLeast(320f) }
+        val containerHeightPx = with(density) { maxHeight.toPx().coerceAtLeast(360f) }
         val commitThresholdPx = containerWidthPx * 0.28f
         val exitDistancePx = containerWidthPx * 1.45f
-        val layer2OffsetPx = with(density) { 16.dp.toPx() }
-        val layer3OffsetPx = with(density) { 30.dp.toPx() }
+        val layer2PeekPx = with(density) { 14.dp.toPx() }
+        val layer3PeekPx = with(density) { 26.dp.toPx() }
 
         val offsetX = remember(cardInstanceKey) { Animatable(0f) }
         var isFlipped by remember(cardInstanceKey) { mutableStateOf(false) }
@@ -92,10 +94,11 @@ fun SwipeableFlashcardDeck(
             }
         }
 
-        // Layer 3: Deepest peeking card (#1B1B1B) scaled ~0.88f
+        // Layer 3: Deepest peeking card (#28282A) -> expands 0.80f -> 0.90f and rises 26dp -> 14dp
         if (thirdCard != null) {
-            val scale = 0.88f + (0.06f * dragProgress)
-            val translateY = layer3OffsetPx - ((layer3OffsetPx - layer2OffsetPx) * dragProgress)
+            val scale = 0.80f + (0.10f * dragProgress)
+            val peekPx = layer3PeekPx - ((layer3PeekPx - layer2PeekPx) * dragProgress)
+            val translateY = (0.5f * (1f - scale) * containerHeightPx) + peekPx
 
             StackedPreviewCard(
                 layerSurface = colors.stackedCardLayer3,
@@ -109,10 +112,11 @@ fun SwipeableFlashcardDeck(
             )
         }
 
-        // Layer 2: Second peeking card (#2E2E2E) scaled ~0.94f
+        // Layer 2: Second peeking card (#383839) -> expands 0.90f -> 1.00f and rises 14dp -> 0dp
         if (nextCard != null) {
-            val scale = 0.94f + (0.06f * dragProgress)
-            val translateY = layer2OffsetPx * (1f - dragProgress)
+            val scale = 0.90f + (0.10f * dragProgress)
+            val peekPx = layer2PeekPx * (1f - dragProgress)
+            val translateY = (0.5f * (1f - scale) * containerHeightPx) + peekPx
 
             StackedPreviewCard(
                 layerSurface = colors.stackedCardLayer2,
